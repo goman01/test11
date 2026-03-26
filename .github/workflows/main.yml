@@ -1,0 +1,29 @@
+name: "🌐 Google Remote Desktop RDP"
+
+on:
+  workflow_dispatch:
+    inputs:
+      auth_code:
+        description: "Paste the 'Command for another computer' from Google RDP"
+        required: true
+
+jobs:
+  setup-rdp:
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 3600
+    steps:
+      - name: Download & Install Chrome Remote Desktop
+        run: |
+          $installerPath = "$env:TEMP\chromeremotedesktophost.msi"
+          Invoke-WebRequest -Uri "https://dl.google.com/edgedl/chrome-remote-desktop/chromeremotedesktophost.msi" -OutFile $installerPath
+          Start-Process msiexec.exe -ArgumentList "/i", $installerPath, "/quiet", "/norestart" -Wait
+          
+      - name: Authorize and Start RDP
+        shell: cmd
+        run: |
+          ${{ github.event.inputs.auth_code }} --pin=123456
+          
+      - name: Keep Alive
+        run: |
+          Write-Host "RDP is now active. Keep this tab open to maintain the session."
+          while($true) { Start-Sleep -Seconds 300 }
